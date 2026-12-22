@@ -47,7 +47,9 @@ jobs:
     name: Release and Publish
     needs: test
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Paused: publishing is manual until the server is reworked. Set the repository
+    # variable RELEASE_ENABLED=true to turn automatic releases back on.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.RELEASE_ENABLED == 'true'
     permissions:
       contents: write
       issues: write

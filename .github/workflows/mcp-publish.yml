@@ -1,14 +1,9 @@
 name: Publish to MCP Registry
 
+# Manual only while automatic releases are paused. Publishes server.json exactly as
+# it is at the chosen ref, so set the version there first.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
-    inputs:
-      version:
-        description: 'Version to publish'
-        required: true
-        default: 'latest'
 
 jobs:
   publish-mcp:
@@ -20,23 +15,18 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          
+          persist-credentials: false
+        
       - name: Download MCP Publisher
+        env:
+          PUBLISHER_VERSION: v1.8.41
+          PUBLISHER_SHA256: 19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821
         run: |
-          curl -L -o mcp-publisher https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher-linux-amd64
-          chmod +x mcp-publisher
-          
-      - name: Update server.json version
-        if: github.event_name == 'release'
-        run: |
-          # Update version in server.json to match release tag
-          sed -i 's/"version": "[^"]*"/"version": "${{ github.event.release.tag_name }}"/g' server.json
-          
+          curl -fsSL -o publisher.tar.gz "https://github.com/modelcontextprotocol/registry/releases/download/${PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz"
+          echo "${PUBLISHER_SHA256}  publisher.tar.gz" | sha256sum -c -
+          tar xzf publisher.tar.gz mcp-publisher
+
       - name: Authenticate with MCP Registry
         run: ./mcp-publisher login github-oidc
         
