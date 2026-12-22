@@ -1,8 +1,7 @@
 name: Publish to MCP Registry
 
 on:
-  release:
-    types: [published]
+  # Manual only while automatic releases are paused.
   workflow_dispatch:
     inputs:
       version:
